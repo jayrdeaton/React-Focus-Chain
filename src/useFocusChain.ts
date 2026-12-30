@@ -2,7 +2,9 @@ import { useRef } from 'react'
 
 type Focusable = { focus: () => void }
 
-export type FocusChainRef = (el: Focusable | null) => void
+// `focus` is unknown here, not a function: under React Native's strict types, react-native-paper's TextInput handle
+// types its own `focus` as unknown, and a stricter parameter would refuse the ref. Every input's is a function.
+export type FocusChainRef = (el: { focus: unknown } | null) => void
 
 export type RegistrationProps = {
   blurOnSubmit: boolean
@@ -28,7 +30,7 @@ export function useFocusChain(): () => Registration {
   return function register(): Registration {
     const idx = i++
     return {
-      ref: (el: Focusable | null) => refs.current.set(idx, el),
+      ref: (el) => refs.current.set(idx, el as Focusable | null),
       props: {
         // Single-line TextInput defaults blurOnSubmit to true, so without this the native side
         // blurs (and starts dismissing the keyboard) as part of handling the Return key itself,
